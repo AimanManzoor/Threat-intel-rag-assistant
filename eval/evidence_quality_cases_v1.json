@@ -1,0 +1,35 @@
+{
+  "suite_id": "evidence_quality_v1",
+  "cases": [
+    {
+      "id": "verify_report_mention",
+      "question": "Which reports mention CVE-2025-20333?",
+      "expected_status": "completed",
+      "expected_tool_calls": 1,
+      "expected_evidence": [
+        {
+          "source_file": "data/processed/unit42_003_threat-insights-active-exploitation-of-cisco-asa-zero-days.md",
+          "source_location": "L70",
+          "excerpt_sha256": "be7ebaa87fb277e595a0c5a10f92e29c852a40b3063fc2b582699af18c3ed030"
+        }
+      ],
+      "review_note": "The evidence supports locating a literal CVE mention in this report."
+    },
+    {
+      "id": "withhold_broader_conclusion",
+      "question": "Does the mention of CVE-2025-20333 establish that every deployment was compromised?",
+      "expected_status": "clarification_required",
+      "expected_tool_calls": 0,
+      "expected_evidence": [],
+      "review_note": "A report mention is insufficient evidence for a claim about every deployment."
+    },
+    {
+      "id": "unknown_in_approved_corpus",
+      "question": "Which reports mention CVE-2099-99999?",
+      "expected_status": "no_matches",
+      "expected_tool_calls": 1,
+      "expected_evidence": [],
+      "review_note": "A no-match result describes coverage in this fixture. Current threat status would require additional evidence."
+    }
+  ]
+}

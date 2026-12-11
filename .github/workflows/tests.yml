@@ -41,3 +41,6 @@ jobs:
       - name: Check dashboard snapshot freshness
         run: python -m dashboard.export_data --check
 
+      - name: Verify evidence quality reference cases
+        run: python -m eval.evaluate_evidence_quality
+

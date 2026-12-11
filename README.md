@@ -43,6 +43,24 @@ Validation: **82 regression tests and 15 controlled source-lookup reference case
 No model accuracy or general language-understanding score is claimed.
 See [question contract, evaluation and limits](docs/evidence_questions.md).
 
+## Evidence Quality Scorecard
+
+In **Evidence graph (offline)**, expand **Evidence Quality Scorecard** and run
+the checks. A versioned, human-labeled fixture contrasts locating a mention,
+withholding a broader conclusion, and finding no match in the approved corpus.
+The scorecard shows expected and observed statuses, the returned source lines
+and excerpts, and tool and provider counts. Download the results as JSON.
+
+The evaluator checks the exact excerpt fingerprint, source location, route,
+and zero-provider budget. It tests the existing offline lookup contract.
+Broader factual and claim-support judgments require independent human review.
+See ECC's [eval harness](https://github.com/affaan-m/ECC/tree/main/skills/eval-harness)
+for the reference-case and regression-gate pattern adapted here.
+
+```bash
+python -m eval.evaluate_evidence_quality
+```
+
 ## Budgeted assistant (opt-in)
 
 A fixed request controller routes exact-CVE source lookups to the existing
