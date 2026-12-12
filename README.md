@@ -61,6 +61,37 @@ for the reference-case and regression-gate pattern adapted here.
 python -m eval.evaluate_evidence_quality
 ```
 
+## Explain this result
+
+After a successful CVE source lookup in **Evidence graph (offline)**, open
+**Explain this result** for a description of what the lookup established.
+In a private run, enable optional LLM-assisted ranking with the environment
+variables `THREAT_ENABLE_LLM_BRIEFING=true`, `ANTHROPIC_MODEL` (a model ID
+available in your account), and `ANTHROPIC_API_KEY`. Keep the flag unset on
+the public demo. Clicking **Rank excerpts with LLM** sends the CVE ID and
+up to eight verified excerpts for one generation attempt, with SDK retries
+disabled. The result displays up to three original excerpts with source
+locations and offers a downloadable JSON receipt. Ranking needs at least
+two candidate reports. Each CVE in the current approved graph has one
+source report, so the bundled data demonstrates the offline explanation.
+The ranking path is exercised with multi-source fixtures.
+
+The model returns only ordered source IDs. The server validates those IDs
+against the excerpts passed to the model, and the original lookup stays
+available after abstention, invalid output, or a provider error. The
+receipt records the evidence artifact fingerprint, model ID, source
+selection, coverage, and attempted calls. Analysts still decide whether
+the selected evidence supports their conclusions.
+
+[Prompt Injection CTF's defender mode](https://github.com/AimanManzoor/prompt-injection-ctf)
+informed the strict response boundary. [ECC's eval harness](https://github.com/affaan-m/ECC/tree/main/skills/eval-harness)
+informed the regression checks for legitimate selections and invalid outputs.
+Run `python -m unittest tests.test_evidence_briefing -v` to exercise these
+cases without provider calls. For a private pilot, compare the ranked
+briefing to the original ordering using analyst-labeled **Precision@3**
+and time to locate supporting evidence. There are no measured ranking
+quality or analyst time savings yet.
+
 ## Budgeted assistant (opt-in)
 
 A fixed request controller routes exact-CVE source lookups to the existing

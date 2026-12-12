@@ -1,5 +1,8 @@
-"""Question form for exact-CVE evidence lookup; no LLM calls."""
+"""Exact-CVE source lookup and optional analyst evidence briefing."""
 import json
+import os
+
+from src.evidence_briefing import rank_with_anthropic
 from src.evidence_question import run_question
 
 
@@ -18,6 +21,7 @@ def render_question_search(root, artifact_sha256):
         submitted = st.form_submit_button("Find source reports")
     key = (artifact_sha256, question.strip())
     if submitted:
+        st.session_state.pop("graph_briefing", None)
         st.session_state["graph_question_result"] = (key, run_question(question, root=root))
     stored = st.session_state.get("graph_question_result")
     if stored is None or stored[0] != key:
@@ -54,4 +58,64 @@ def render_question_search(root, artifact_sha256):
             file_name="threat_analyst_brief.txt",
             mime="text/plain",
             key="download_analyst_brief",
+        )
+
+
+    if report["status"] == "completed":
+        render_evidence_briefing(report, key)
+
+
+def render_evidence_briefing(report, key):
+    import streamlit as st
+
+    with st.expander("Explain this result"):
+        st.write(
+            f"The approved corpus returned {len(report['sources'])} source report(s) "
+            f"mentioning {report['cve_id']}. A mention establishes where the identifier "
+            "appears. An analyst still needs to assess the significance of each excerpt."
+        )
+        if report["receipt"]["truncated"]:
+            st.caption("The lookup reached its result limit. Additional sources may exist.")
+
+        if len(report["sources"]) < 2:
+            st.caption("This lookup returned one report. Ranking requires at least two.")
+            return
+
+        if os.getenv("THREAT_ENABLE_LLM_BRIEFING", "").strip().lower() not in {"1", "true"}:
+            st.caption("LLM-assisted source ranking is disabled on this server.")
+            return
+        model = os.getenv("ANTHROPIC_MODEL", "").strip()
+        api_key = os.getenv("ANTHROPIC_API_KEY", "").strip()
+        if not model or not api_key:
+            st.caption("LLM-assisted source ranking requires a configured model and provider key.")
+            return
+
+        st.caption("Ranking shares the CVE ID and up to eight verified excerpts with Anthropic.")
+        briefing_key = (key, model)
+        stored = st.session_state.get("graph_briefing")
+        briefing = stored[1] if stored and stored[0] == briefing_key else None
+        if st.button("Rank excerpts with LLM", disabled=briefing is not None):
+            briefing = rank_with_anthropic(report, model, api_key)
+            st.session_state["graph_briefing"] = (briefing_key, briefing)
+        if briefing is None:
+            return
+
+        if briefing["status"] == "ready":
+            for source in briefing["selected_sources"]:
+                st.text(source["report_title"])
+                st.code(f"{source['source_file']}:{source['source_location']}", language=None)
+                st.text(source["excerpt"])
+        elif briefing["status"] == "abstained":
+            st.info("The model did not select an excerpt. Review the original evidence above.")
+        else:
+            st.warning("Ranking was unavailable. Review the original evidence above.")
+
+        st.caption(
+            f"Provider attempts: {briefing['provider_attempts']}. "
+            f"Excerpts considered: {len(briefing['submitted_source_ids'])} "
+            f"of {briefing['available_sources']}. Human review required."
+        )
+        st.download_button(
+            "Download briefing receipt", json.dumps(briefing, indent=2),
+            file_name="threat_evidence_briefing.json", mime="application/json",
         )

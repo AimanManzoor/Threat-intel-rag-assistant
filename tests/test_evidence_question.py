@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -137,6 +138,38 @@ class EvidenceQuestionUITests(unittest.TestCase):
         self.assertEqual(len(page.json), 1)
         page.text_input(key="graph_source_question").set_value("CVE-2025-20362").run()
         self.assertEqual(len(page.json), 0)
+
+    def test_briefing_requires_opt_in_and_keeps_evidence_on_failure(self):
+        fixture = run_question("CVE-2025-20333")
+        fixture["sources"].append({
+            **fixture["sources"][0], "report_title": "Synthetic second report",
+            "excerpt": "The identifier appears in the synthetic test inventory.",
+        })
+        with patch.dict(os.environ, {"THREAT_ENABLE_LLM_BRIEFING": "false"}), \
+                patch("src.evidence_question_ui.run_question", return_value=fixture):
+            page = self.page()
+            self.submit(page, "CVE-2025-20333")
+            self.assertTrue(any(panel.label == "Explain this result" for panel in page.expander))
+            self.assertFalse(any(item.label == "Rank excerpts with LLM" for item in page.button))
+
+        with patch.dict(os.environ, {
+            "THREAT_ENABLE_LLM_BRIEFING": "true",
+            "ANTHROPIC_MODEL": "test-model",
+            "ANTHROPIC_API_KEY": "test-key",
+        }), patch("src.evidence_question_ui.rank_with_anthropic", return_value={
+            "status": "provider_unavailable", "provider_attempts": 1,
+            "submitted_source_ids": [1], "available_sources": 1,
+        }) as rank, patch("src.evidence_question_ui.run_question", return_value=fixture):
+            page = self.page()
+            report = self.submit(page, "CVE-2025-20333")
+            rank.assert_not_called()
+            button = next(item for item in page.button if item.label == "Rank excerpts with LLM")
+            button.click().run()
+            self.assertFalse(page.exception)
+            self.assertTrue(any("Ranking was unavailable" in item.value for item in page.warning))
+            self.assertIn(report["sources"][0]["excerpt"], [item.value for item in page.text])
+            page.run()
+            rank.assert_called_once()
 
     def test_ui_asks_for_clarification_without_tool_calls(self):
         page = self.page()
