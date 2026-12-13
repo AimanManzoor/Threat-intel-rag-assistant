@@ -61,6 +61,21 @@ for the reference-case and regression-gate pattern adapted here.
 python -m eval.evaluate_evidence_quality
 ```
 
+## Try the evidence ranking lab
+
+Open **Evidence graph (offline) → Evidence ranking lab**. Read six synthetic
+excerpts and choose up to three in priority order. Compare your choices
+with the first three reports and download the result. An excerpt qualifies
+when it describes a completed review and gives the outcome.
+
+Precision@3 counts relevant selections divided by three, including empty
+slots as misses. First relevant rank shows how many excerpts a reviewer
+would read before reaching the first useful result. It measures position,
+not elapsed time. Run `python -m eval.briefing_benchmark` to replay a
+better selection, a regression and an abstention through the dashboard's
+selection validator. These fixed examples measure scoring behavior only.
+No model or external service participates.
+
 ## Explain this result
 
 After a successful CVE source lookup in **Evidence graph (offline)**, open

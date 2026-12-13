@@ -48,6 +48,8 @@ def render_evidence_dashboard(root):
     render_question_search(root, graph["artifact_sha256"])
     from src.evidence_scorecard import render_scorecard
     render_scorecard(root, graph["artifact_sha256"])
+    from eval.briefing_benchmark import render_benchmark
+    render_benchmark()
 
     by_id = {node["id"]: node for node in graph["nodes"]}
     options = sorted(by_id, key=lambda key: (by_id[key]["entity_type"] != "cve", key))
