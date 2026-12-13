@@ -4,6 +4,18 @@ Retrieval-Augmented Generation prototype over Unit 42 threat intelligence report
 
 **Read the [architecture document](docs/architecture.md)** for design rationale, the StateGraph diagram, measured eval results, and the v0.2 roadmap.
 
+## Try the ranking comparison
+
+Run `python -m streamlit run app.py` and choose **Ranking comparison**.
+Move **Reports reviewed** from one to six to compare input order with
+a keyword rule across every ordering of six synthetic excerpts. Inspect
+the relevance labels, then download the results as JSON. For a terminal
+summary at depth three, run `python -m eval.ranking_comparison`.
+
+The rule was designed on these examples. The 720 permutations measure
+order sensitivity on one exercise. Estimating real analyst benefits
+requires independent cases and timed reviews.
+
 ## Offline evidence graph dashboard
 
 Select **Evidence graph (offline)** in the Streamlit app to explore report-to-CVE
@@ -13,7 +25,7 @@ mentions, inspect source lines and download a bounded investigation receipt.
 - Five processed reports, three CVEs and three mention edges in the current snapshot.
 - Python harness enforces an allowed tool, exact plan fields, source verification,
   at most two navigation hops and 20 returned edges.
-- No API keys, embeddings or model calls for this workspace.
+- Graph lookup runs offline. Optional private briefing ranking requires separate opt-in.
 - Known related-article footer sections are excluded to reduce misleading links.
 
 Run: `python -m streamlit run app.py --server.address 127.0.0.1`.

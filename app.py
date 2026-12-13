@@ -9,8 +9,13 @@ st.set_page_config(page_title="Threat-Intel RAG Assistant", page_icon="🛡️",
 st.title("🛡️ Threat-Intel RAG Assistant")
 st.caption("Ask questions about the indexed Unit 42 reports and inspect the supporting excerpts.")
 
-workspace = st.radio("Workspace", ("Threat Q&A", "Evidence graph (offline)", "Corpus quality (offline)", "Budgeted assistant (opt-in)"),
+workspace = st.radio("Workspace", ("Threat Q&A", "Evidence graph (offline)", "Corpus quality (offline)", "Budgeted assistant (opt-in)", "Ranking comparison"),
                      horizontal=True, key="workspace")
+if workspace == "Ranking comparison":
+    from eval.ranking_comparison import render_comparison
+    render_comparison()
+    st.stop()
+
 if workspace == "Evidence graph (offline)":
     from src.evidence_dashboard import render_evidence_dashboard
     render_evidence_dashboard(ROOT)
