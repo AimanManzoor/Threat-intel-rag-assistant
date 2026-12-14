@@ -7,14 +7,20 @@ Retrieval-Augmented Generation prototype over Unit 42 threat intelligence report
 ## Try the ranking comparison
 
 Run `python -m streamlit run app.py` and choose **Ranking comparison**.
-Move **Reports reviewed** from one to six to compare input order with
-a keyword rule across every ordering of six synthetic excerpts. Inspect
+Choose **Original exercise** or **Ambiguous wording** and move **Reports
+reviewed** from one to six. Compare input order, a keyword rule and an
+offline multinomial Naive Bayes reranker. Select a method to see its
+change from input order and inspect which excerpts moved up or down. Inspect
 the relevance labels, then download the results as JSON. For a terminal
 summary at depth three, run `python -m eval.ranking_comparison`.
 
-The rule was designed on these examples. The 720 permutations measure
-order sensitivity on one exercise. Estimating real analyst benefits
-requires independent cases and timed reviews.
+The [reranker](eval/review_ranker.py) uses eight synthetic outcome sentences
+and eight other sentences with add-one smoothing and equal class priors.
+Higher log odds rank first. Unknown words contribute zero and ties preserve
+input order. The keyword rule was designed on the original exercise.
+Each exercise reuses six excerpts in 720 orders. These examples demonstrate
+ranking behavior. Measuring analyst benefit requires independent reports
+and timed reviews.
 
 ## Offline evidence graph dashboard
 
