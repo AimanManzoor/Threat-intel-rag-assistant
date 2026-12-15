@@ -4,6 +4,26 @@ Retrieval-Augmented Generation prototype over Unit 42 threat intelligence report
 
 **Read the [architecture document](docs/architecture.md)** for design rationale, the StateGraph diagram, measured eval results, and the v0.2 roadmap.
 
+## Try the review router
+
+Run `python -m streamlit run app.py` and select **Review routing**.
+Choose **Find a phrase** to see literal matches, or **Find completed reviews**
+to rank the six synthetic excerpts. Compare Access review with Backup review,
+inspect the scores and download the decision. This exercise is separate from
+the main Threat Q&A workflow.
+
+The local Naive Bayes model shortlists up to three excerpts. A score below
+0.5 log odds or a tie across the cutoff triggers review. This threshold is
+an experimental heuristic. With no positive scores the router abstains.
+Offline or after a provider failure, it retains only qualifying local results
+and excludes unresolved cutoff ties. An explicit model abstention stays empty.
+
+For private testing, set THREAT_ENABLE_REVIEW_ROUTER=true, ANTHROPIC_MODEL
+and ANTHROPIC_API_KEY in the server environment. Check the paid option before
+running a case to permit one generation attempt on uncertain results.
+Only synthetic excerpts and their IDs go to the provider with the review
+rubric. The limit applies per click. Repeated clicks can incur additional charges.
+
 ## Benchmark review quality and cost
 
 In **Ranking comparison → Test three new review cases**, select **Run offline benchmark**.

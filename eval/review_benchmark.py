@@ -72,7 +72,7 @@ def benchmark(generate=None):
     return rows
 
 
-def live_generator(model, input_rate, output_rate):
+def live_generator(model, input_rate=None, output_rate=None):
     from anthropic import Anthropic
 
     client = Anthropic(max_retries=0, timeout=15)
@@ -82,8 +82,9 @@ def live_generator(model, input_rate, output_rate):
                                        system=PROMPT, messages=[{"role": "user",
                                        "content": json.dumps(candidates)}])
         inputs, outputs = reply.usage.input_tokens, reply.usage.output_tokens
-        usage.update(model=model, input_tokens=inputs, output_tokens=outputs,
-                     estimated_api_usd=(inputs * input_rate + outputs * output_rate) / 1_000_000)
+        usage.update(model=model, input_tokens=inputs, output_tokens=outputs)
+        if input_rate is not None and output_rate is not None:
+            usage["estimated_api_usd"] = (inputs * input_rate + outputs * output_rate) / 1_000_000
         if reply.stop_reason == "end_turn" and all(block.type == "text" for block in reply.content):
             return "".join(block.text for block in reply.content)
         return None
