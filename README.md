@@ -4,6 +4,36 @@ Retrieval-Augmented Generation prototype over Unit 42 threat intelligence report
 
 **Read the [architecture document](docs/architecture.md)** for design rationale, the StateGraph diagram, measured eval results, and the v0.2 roadmap.
 
+## Benchmark review quality and cost
+
+In **Ranking comparison → Test three new review cases**, select **Run offline benchmark**.
+Compare keyword and Naive Bayes rankings across access, backup and training
+reviews, then download JSON. The benchmark always evaluates the first three
+positions in a fixed candidate order. The slider controls the separate order
+experiment below.
+
+Run `python -m eval.review_benchmark` offline. The [three synthetic cases](eval/review_benchmark.py)
+use 18 excerpts separate from the training sentences. The keyword rule
+retrieved 4 of 9 relevant excerpts and Naive Bayes retrieved 9 of 9.
+These examples are small and hand-authored. Real analyst performance and
+live LLM quality remain unmeasured.
+
+For a private paid comparison, set ANTHROPIC_API_KEY and ANTHROPIC_MODEL
+in your shell. Set INPUT_RATE and OUTPUT_RATE to your model's USD prices
+per million tokens, then run:
+
+```bash
+python -m eval.review_benchmark --live --input-per-million "$INPUT_RATE" --output-per-million "$OUTPUT_RATE"
+```
+
+This sends only the synthetic candidate IDs and texts with the rubric for
+up to three generation attempts. Each method sees the same candidate order.
+Empty slots count as misses. Check status alongside precision and reciprocal
+rank. Failed and invalid responses stay in the output and cause a nonzero
+exit. Unknown costs appear as null. Estimates cover token charges only.
+Single-run timings include local model fitting or remote request time and
+exclude client setup.
+
 ## Try the ranking comparison
 
 Run `python -m streamlit run app.py` and choose **Ranking comparison**.

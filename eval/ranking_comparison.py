@@ -1,13 +1,13 @@
 """Measure sensitivity to input order on the six synthetic reviewer excerpts."""
 import json
-import re
 from itertools import permutations
 from statistics import mean
 
 from eval.review_ranker import score_reviews
+from eval.ranking_metrics import OUTCOME_WORDS, keyword_scores, metrics
+from eval.review_benchmark import benchmark
 from eval.briefing_benchmark import EXCERPTS, RELEVANT
 
-OUTCOME_WORDS = {"completed", "confirmed", "matched", "found", "resolved"}
 IDS = tuple(range(1, len(EXCERPTS) + 1))
 
 
@@ -23,17 +23,6 @@ CASES = {
     "Original exercise": (EXCERPTS, RELEVANT),
     "Ambiguous wording": (CHALLENGE, {2, 4, 5}),
 }
-
-
-def keyword_scores(excerpts):
-    return {number: len(OUTCOME_WORDS.intersection(re.findall(r"[a-z]+", text.lower())))
-            for number, text in enumerate(excerpts, 1)}
-
-
-def metrics(order, k, relevant=RELEVANT):
-    hits = [rank for rank, number in enumerate(order[:k], 1) if number in relevant]
-    return {"precision": len(hits) / k, "recall": len(hits) / len(relevant),
-            "reciprocal_rank": 1 / hits[0] if hits else 0}
 
 
 def compare(k, case="Original exercise"):
@@ -91,6 +80,19 @@ def render_comparison():
     st.write("Precision measures the share of reviewed reports that qualify. Recall measures the share "
              "of qualifying reports found. MRR averages the reciprocal position of the first hit, "
              "scoring zero when none appears within the review limit.")
+    with st.expander("Test three new review cases"):
+        st.caption("Fixed top three per case, independent of the slider. Synthetic examples with separate labels. "
+                   "Elapsed time includes fitting Naive Bayes on each run. Local API cost is zero.")
+        if st.button("Run offline benchmark"):
+            st.session_state["review_benchmark"] = benchmark()
+        rows = st.session_state.get("review_benchmark")
+        if rows:
+            st.table([{"Case": row["case"], "Method": row["method"],
+                       "Precision@3": f"{row['precision']:.1%}",
+                       "First hit reciprocal rank": round(row["reciprocal_rank"], 3),
+                       "Elapsed ms": row["elapsed_ms"]} for row in rows])
+            st.download_button("Download benchmark JSON", json.dumps(rows, indent=2),
+                               file_name="review_benchmark.json", mime="application/json")
     st.markdown("#### Inspect one ordering")
     st.caption("The rule counts distinct matching words and preserves input order for ties. "
                "Keywords were chosen using the original exercise. The 720 orders reuse the same six excerpts.")
