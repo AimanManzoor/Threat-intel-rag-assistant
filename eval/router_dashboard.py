@@ -1,6 +1,9 @@
 """Interactive routing exercise with fixed synthetic inputs."""
 import json
 import os
+from time import perf_counter
+
+from eval.routing_monitor import record
 
 from eval.review_benchmark import CASES, live_generator
 from src.review_router import route_review
@@ -35,8 +38,13 @@ def render_router():
 
     key = (case, keyword, budget, os.getenv("ANTHROPIC_MODEL"))
     if st.button("Run routing", type="primary"):
+        start = perf_counter()
         result = route_review(texts, keyword=keyword, call_budget=budget, generate=generate_review)
-        st.session_state["routing_result"] = (key, dict(result, case=case, task=task, keyword=keyword))
+        elapsed_ms = (perf_counter() - start) * 1000
+        result.update(case=case, task=task, keyword=keyword)
+        st.session_state["route_history"] = record(
+            st.session_state.get("route_history", []), result, elapsed_ms)
+        st.session_state["routing_result"] = (key, result)
     stored = st.session_state.get("routing_result")
     if not stored or stored[0] != key:
         return

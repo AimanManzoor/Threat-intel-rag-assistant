@@ -4,6 +4,27 @@ Retrieval-Augmented Generation prototype over Unit 42 threat intelligence report
 
 **Read the [architecture document](docs/architecture.md)** for design rationale, the StateGraph diagram, measured eval results, and the v0.2 roadmap.
 
+## Monitor routing and measure human review
+
+In Streamlit, select **Review routing → Backup review → Run routing** with
+paid ranking off. Switch to **Routing monitor** in the same session. Inspect
+the excerpts and compare the original shortlist against your judgment.
+Accept it, correct up to three IDs, or escalate for another review.
+Escalation records a decision locally. The dashboard sends no notifications.
+
+The monitor shows route counts, median router latency, abstentions and
+provider failures. A flat price you enter models potential API savings
+against one provider attempt per run. Use actual billing data for cost claims.
+The review metric averages the change in Precision@3 against synthetic labels
+for accepted and corrected outcome runs. Review coverage matters because
+the reviewer chooses which runs to inspect. Phrase searches and escalations
+are excluded from that change.
+
+Download the JSON report before reloading. The last 100 runs belong to the
+current session. The monitor keeps original and revised IDs separately and
+omits search text, excerpts and credentials. These exercises use synthetic
+cases and do not track the main Threat Q&A workflow.
+
 ## Try the review router
 
 Run `python -m streamlit run app.py` and select **Review routing**.

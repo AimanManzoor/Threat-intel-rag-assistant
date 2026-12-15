@@ -9,8 +9,13 @@ st.set_page_config(page_title="Threat-Intel RAG Assistant", page_icon="🛡️",
 st.title("🛡️ Threat-Intel RAG Assistant")
 st.caption("Ask questions about the indexed Unit 42 reports and inspect the supporting excerpts.")
 
-workspace = st.radio("Workspace", ("Threat Q&A", "Evidence graph (offline)", "Corpus quality (offline)", "Budgeted assistant (opt-in)", "Ranking comparison", "Review routing"),
+workspace = st.radio("Workspace", ("Threat Q&A", "Evidence graph (offline)", "Corpus quality (offline)", "Budgeted assistant (opt-in)", "Ranking comparison", "Review routing", "Routing monitor"),
                      horizontal=True, key="workspace")
+if workspace == "Routing monitor":
+    from eval.routing_monitor import render_monitor
+    render_monitor()
+    st.stop()
+
 if workspace == "Review routing":
     from eval.router_dashboard import render_router
     render_router()
