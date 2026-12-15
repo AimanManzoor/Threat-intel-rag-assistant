@@ -4,6 +4,24 @@ Retrieval-Augmented Generation prototype over Unit 42 threat intelligence report
 
 **Read the [architecture document](docs/architecture.md)** for design rationale, the StateGraph diagram, measured eval results, and the v0.2 roadmap.
 
+## Check REA evidence before review
+
+Run `python -m streamlit run app.py` and choose **REA evidence check**.
+Compare **Filtered page** with **Interrupted**. The first contains two valid
+rows from a larger selection. The second lacks a final metadata record.
+Inspect the counts, choose an analyst disposition when available and download
+the receipt. Dispositions record local decisions only.
+
+For a [REA JSONL object collection](https://github.com/morluto/rea/blob/main/docs/getting-started/cli.md),
+use **Upload JSONL** on a private server or run
+`python src/rea_receipt.py observations.jsonl` locally. Append
+`--exit-code 0` only if you verified the export command succeeded.
+The 2 MiB consumer checks terminal metadata and counts. Exit codes are
+0 for matching framing, 2 for review and 1 for blocked input.
+Bare arrays lack the required trailer. SHA-256 identifies the bytes
+checked. Source authenticity and claim support need separate review.
+The checker sends no data to an LLM or retrieval index.
+
 ## Monitor routing and measure human review
 
 In Streamlit, select **Review routing → Backup review → Run routing** with
