@@ -38,6 +38,21 @@ for accepted and corrected outcome runs. Review coverage matters because
 the reviewer chooses which runs to inspect. Phrase searches and escalations
 are excluded from that change.
 
+### Does a correction make evidence easier to find?
+
+After saving a review, inspect **What changed in this shortlist?** for
+relevant IDs gained and lost. The session summary counts shortlists with
+more, fewer or the same number of relevant excerpts. Mean reciprocal rank
+at 3 (MRR@3) tracks how early the first relevant result appears.
+
+For example, in the synthetic Backup review, changing `[2, 5, 1]` to
+`[1, 5, 2]` keeps Precision@3 at 1/3 but raises reciprocal rank from
+1/3 to 1. Moving useful evidence earlier can help a reviewer who reads
+only the first result. This exercise does not measure reading time or
+factual accuracy. Inspect lost IDs even when the average improves.
+
+The JSON report includes per-run impact. Pending reviews, escalations and
+phrase searches have null impact and do not enter either average.
 Download the JSON report before reloading. The last 100 runs belong to the
 current session. The monitor keeps original and revised IDs separately and
 omits search text, excerpts and credentials. These exercises use synthetic
