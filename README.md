@@ -4,6 +4,15 @@ Retrieval-Augmented Generation prototype over Unit 42 threat intelligence report
 
 **Read the [architecture document](docs/architecture.md)** for design rationale, the StateGraph diagram, measured eval results, and the v0.2 roadmap.
 
+## Compare evidence before relying on a claim
+
+Open **Evidence reliability** in Streamlit. The fictional reports start with
+opposing analyst labels. Change the second scope to Q2 or enter an old publication
+date to see why a comparison needs review. The default 90-day window is adjustable.
+Matching scope uses trimmed, case-insensitive text. Agreement cannot establish truth.
+This standalone exercise uses manual labels and makes no provider calls. The JSON
+download contains entered excerpts. Use only non-sensitive examples.
+
 ## Check REA evidence before review
 
 Run `python -m streamlit run app.py` and choose **REA evidence check**.
